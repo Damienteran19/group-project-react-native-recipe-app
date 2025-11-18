@@ -1,7 +1,9 @@
 import React from 'react'
-import {View, Text, StyleSheet, ViewStyle, Pressable} from 'react-native'
+import {View, Text, StyleSheet, ViewStyle, Pressable, TouchableOpacity} from 'react-native'
 import { Recipe } from '../data/recipeAppTypes'
 import { useThemeContext } from '../contexts/themeContext'
+import { useGroceryContext } from '../contexts/groceryContext'
+import { MaterialCommunityIcons } from '@expo/vector-icons'
 
 type Props = {
     recipe: Recipe
@@ -11,10 +13,20 @@ type Props = {
 
 export default function RecipeCard({recipe, onPress, style}:Props) {
     const {theme} = useThemeContext()
+    const { addRecipeToGroceryList, removeRecipeFromGroceryList, isRecipeInGroceryList } = useGroceryContext()
     const styles = getStyles(theme);
 
     const ingredients: string[] = JSON.parse((recipe as any).ingredients ?? '[]');
     const ingredientCount = ingredients.length
+    const inGroceryList = isRecipeInGroceryList(recipe.id!)
+
+    const handleGroceryToggle = async () => {
+        if (inGroceryList) {
+            await removeRecipeFromGroceryList(recipe.id!)
+        } else {
+            await addRecipeToGroceryList(recipe)
+        }
+    }
 
     return(
         <View style={[styles.card, style]}>
@@ -31,6 +43,13 @@ export default function RecipeCard({recipe, onPress, style}:Props) {
                         {ingredientCount + ' ingredients'}
                     </Text>
                 </View>
+                <TouchableOpacity onPress={handleGroceryToggle} style={styles.groceryButton}>
+                    <MaterialCommunityIcons
+                        name={inGroceryList ? 'cart-check' : 'cart-plus'}
+                        size={24}
+                        color={inGroceryList ? '#4CAF50' : theme.icon.mutedColor}
+                    />
+                </TouchableOpacity>
                 <Text style={styles.icon}>
                     {'>'}
                 </Text>
@@ -87,6 +106,10 @@ const getStyles = (theme) => {
     marginLeft: 12,
     color: theme.mutedColor,
     fontSize: 20,
+  },
+  groceryButton: {
+    padding: 8,
+    marginLeft: 8,
   },
 }));
 }
