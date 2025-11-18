@@ -1,7 +1,6 @@
 import {Stack, Tabs} from 'expo-router';
 
 export default function homeLayout() {
-
         return (
     <>
       <Tabs.Screen options={{headerShown: false}} />
