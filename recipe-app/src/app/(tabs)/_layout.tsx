@@ -7,6 +7,7 @@ import { SQLiteProvider } from "expo-sqlite";
 import updateSchema from "../../data/schemaMigration"
 import { RecipeProvider, useRecipeContext } from "../../contexts/recipeContext";
 import { ThemeProvider, useThemeContext} from "../../contexts/themeContext";
+import { GroceryProvider } from "../../contexts/groceryContext";
 
 const styles = StyleSheet.create({
   headerRight:{
@@ -23,6 +24,7 @@ export default function RootLayout() {
       <Suspense fallback={<Text>Loading...</Text>}>
     <SQLiteProvider databaseName="recipes.db" onInit={updateDbIfNeeded} useSuspense={true}>
       <ThemeProvider>
+      <GroceryProvider>
       <RecipeProvider>
       <StatusBar style="auto" />
       <Tabs
@@ -74,6 +76,19 @@ export default function RootLayout() {
           }}
         />
         <Tabs.Screen
+          name="grocery"
+          options={{
+            title: "Grocery List",
+            tabBarLabel: "Grocery",
+            tabBarIcon: ({color,size}) => (
+              <MaterialCommunityIcons 
+                name="cart" 
+                size={size} 
+                color={color} />
+            )
+          }}
+        />
+        <Tabs.Screen
           name="settings"
           options={{
             title: "Settings",
@@ -89,6 +104,7 @@ export default function RootLayout() {
 
       </Tabs>
       </RecipeProvider>
+      </GroceryProvider>
       </ThemeProvider>
     </SQLiteProvider>
     </Suspense>
@@ -102,7 +118,7 @@ async function updateDbIfNeeded(db: any) {
     const row: any = await db.getFirstAsync('PRAGMA user_version');
     const currentDbVersion = (row && typeof row.user_version === 'number') ? row.user_version : 0;
 
-    const DATABASE_VERSION = 4;
+    const DATABASE_VERSION = 5;
 
     if (currentDbVersion >= DATABASE_VERSION){
       return;
