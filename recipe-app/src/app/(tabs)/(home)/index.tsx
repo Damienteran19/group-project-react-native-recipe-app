@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import {useEffect, useState} from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, TextInput } from 'react-native';
 import RecipeList from '../../../components/RecipeList';
 import AddFab from '../../../components/AddFab';
 import { useSQLiteContext} from 'expo-sqlite';
@@ -51,6 +51,22 @@ export default function HomeScreen() {
     }
     return { marginRight: 15 };
   };
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filteredRecipes, setFilteredRecipes] = useState<Recipe[]>(recipes);
+  const fetchRecipes = async (query: string) => {
+    try {
+      const result = await db.getAllAsync<Recipe>(
+        `SELECT * FROM recipes WHERE name LIKE ?`, [`%${query}`]
+      );
+      setFilteredRecipes(result);
+    }catch (error) {
+      console.error('Error fetching recipes', error);
+    }
+  }
+  const handleSearch = (query) => {
+    setSearchQuery(query);
+  }
+  useEffect(() => {fetchRecipes(searchQuery)}, [searchQuery,recipes])
 
   return (
     <>
@@ -69,7 +85,18 @@ export default function HomeScreen() {
         }} 
       />
       <View style={styles.container}>
-        <RecipeList recipes={recipes} />
+        <TextInput 
+          placeholder='Search'
+          clearButtonMode='always'
+          style={styles.search}
+          autoCapitalize='none'
+          autoCorrect={false}
+          value={searchQuery}
+          onChangeText={(query) => handleSearch(query)}
+        />
+
+
+        <RecipeList recipes={filteredRecipes} />
         <StatusBar style="auto" />
         <AddFab />
       </View>
@@ -87,4 +114,11 @@ const getStyles = (theme) => {
     alignItems: 'center',
     justifyContent: 'center',
   },
+  search: {
+        paddingHorizontal:20,
+        paddingVertical:10,
+        borderColor: '#ccc',
+        borderWidth: 1,
+        borderRadius:8
+  }
 }));}
