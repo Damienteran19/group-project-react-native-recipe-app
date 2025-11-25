@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
-import React from 'react';
-import { StyleSheet, Text, View, FlatList, TouchableOpacity, Alert } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { StyleSheet, Text, View, FlatList, TouchableOpacity, Alert, TextInput } from 'react-native';
 import { useGroceryContext } from '../../contexts/groceryContext';
 import { GroceryItem } from '../../data/recipeAppTypes';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -11,9 +11,31 @@ export default function GroceryScreen() {
   const { groceryItems, toggleGroceryItemChecked, removeRecipeFromGroceryList } = useGroceryContext();
   const { theme } = useThemeContext();
   const styles = getStyles(theme);
+  
+  const [searchText, setSearchText] = useState('');
+  const [filteredItems, setFilteredItems] = useState<GroceryItem[]>([]);
+
+  // Filter grocery items based on search text
+  const filterItems = () => {
+    if (searchText.trim()) {
+      const searchLower = searchText.toLowerCase();
+      const filtered = groceryItems.filter(item => {
+        const ingredientMatch = item.ingredientName.toLowerCase().includes(searchLower);
+        const recipeMatch = item.recipeName.toLowerCase().includes(searchLower);
+        return ingredientMatch || recipeMatch;
+      });
+      setFilteredItems(filtered);
+    } else {
+      setFilteredItems(groceryItems);
+    }
+  };
+
+  useEffect(() => {
+    filterItems();
+  }, [groceryItems, searchText]);
 
   // Group grocery items by recipe
-  const groupedItems = groceryItems.reduce((acc, item) => {
+  const groupedItems = filteredItems.reduce((acc, item) => {
     if (!acc[item.recipeId]) {
       acc[item.recipeId] = {
         recipeName: item.recipeName,
@@ -77,11 +99,25 @@ export default function GroceryScreen() {
     <>
       <Tabs.Screen options={{ title: 'Grocery List' }} />
       <View style={styles.container}>
+        <View style={styles.searchContainer}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search grocery items or recipes..."
+            value={searchText}
+            onChangeText={setSearchText}
+            clearButtonMode="always"
+          />
+        </View>
+        
         {Object.keys(groupedItems).length === 0 ? (
           <View style={styles.emptyContainer}>
             <MaterialCommunityIcons name="cart-outline" size={64} color={theme.icon.mutedColor} />
-            <Text style={styles.emptyText}>No items in grocery list</Text>
-            <Text style={styles.emptySubText}>Add recipes to see their ingredients here</Text>
+            <Text style={styles.emptyText}>
+              {searchText.trim() ? 'No items found' : 'No items in grocery list'}
+            </Text>
+            <Text style={styles.emptySubText}>
+              {searchText.trim() ? 'Try a different search term' : 'Add recipes to see their ingredients here'}
+            </Text>
           </View>
         ) : (
           <FlatList
@@ -97,11 +133,24 @@ export default function GroceryScreen() {
   );
 }
 
-const getStyles = (theme) => {
+const getStyles = (theme: any) => {
   return StyleSheet.create({
     container: {
       flex: 1,
       backgroundColor: theme.container.backgroundColor,
+    },
+    searchContainer: {
+      padding: 16,
+      paddingBottom: 8,
+    },
+    searchInput: {
+      height: 40,
+      borderColor: theme.input.borderColor,
+      borderWidth: 1,
+      borderRadius: 8,
+      paddingHorizontal: 12,
+      backgroundColor: theme.input.backgroundColor,
+      color: theme.input.color,
     },
     listContent: {
       padding: 16,

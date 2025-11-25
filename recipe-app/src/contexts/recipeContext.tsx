@@ -31,10 +31,14 @@ export const RecipeProvider = ({ children }: Props): React.ReactElement => {
         // First check if isFavorite column exists
         const cols: { name: string }[] = await db.getAllAsync("PRAGMA table_info('recipes')");
         const hasIsFavorite = cols.some(c => c.name === 'isFavorite');
+        const hasCategory = cols.some(c => c.name === 'category');
         
         let query = 'SELECT id, name, ingredients, instructions';
         if (hasIsFavorite) {
           query += ', isFavorite';
+        }
+        if (hasCategory) {
+          query += ', category';
         }
         query += ' FROM recipes';
         
@@ -57,13 +61,20 @@ export const RecipeProvider = ({ children }: Props): React.ReactElement => {
       // Check if isFavorite column exists
       const cols: { name: string }[] = await db.getAllAsync("PRAGMA table_info('recipes')");
       const hasIsFavorite = cols.some(c => c.name === 'isFavorite');
+      const hasCategory = cols.some(c => c.name === 'category');
       
       let query: string;
       let params: any[];
       
-      if (hasIsFavorite) {
+      if (hasIsFavorite && hasCategory) {
+        query = 'INSERT INTO recipes (name, ingredients, instructions, isFavorite, category) VALUES (?, ?, ?, ?, ?)';
+        params = [recipe.name, recipe.ingredients ?? '[]', recipe.instructions ?? '[]', 0, recipe.category ?? 'Dinner'];
+      } else if (hasIsFavorite) {
         query = 'INSERT INTO recipes (name, ingredients, instructions, isFavorite) VALUES (?, ?, ?, ?)';
         params = [recipe.name, recipe.ingredients ?? '[]', recipe.instructions ?? '[]', 0];
+      } else if (hasCategory) {
+        query = 'INSERT INTO recipes (name, ingredients, instructions, category) VALUES (?, ?, ?, ?)';
+        params = [recipe.name, recipe.ingredients ?? '[]', recipe.instructions ?? '[]', recipe.category ?? 'Dinner'];
       } else {
         query = 'INSERT INTO recipes (name, ingredients, instructions) VALUES (?, ?, ?)';
         params = [recipe.name, recipe.ingredients ?? '[]', recipe.instructions ?? '[]'];
@@ -91,13 +102,20 @@ export const RecipeProvider = ({ children }: Props): React.ReactElement => {
       // Check if isFavorite column exists
       const cols: { name: string }[] = await db.getAllAsync("PRAGMA table_info('recipes')");
       const hasIsFavorite = cols.some(c => c.name === 'isFavorite');
+      const hasCategory = cols.some(c => c.name === 'category');
       
       let query: string;
       let params: any[];
       
-      if (hasIsFavorite) {
+      if (hasIsFavorite && hasCategory) {
+        query = 'UPDATE recipes SET name = ?, ingredients = ?, instructions = ?, isFavorite = ?, category = ? WHERE id = ?';
+        params = [merged.name, merged.ingredients ?? '[]', merged.instructions ?? '[]', merged.isFavorite ?? 0, merged.category ?? 'Dinner', id];
+      } else if (hasIsFavorite) {
         query = 'UPDATE recipes SET name = ?, ingredients = ?, instructions = ?, isFavorite = ? WHERE id = ?';
         params = [merged.name, merged.ingredients ?? '[]', merged.instructions ?? '[]', merged.isFavorite ?? 0, id];
+      } else if (hasCategory) {
+        query = 'UPDATE recipes SET name = ?, ingredients = ?, instructions = ?, category = ? WHERE id = ?';
+        params = [merged.name, merged.ingredients ?? '[]', merged.instructions ?? '[]', merged.category ?? 'Dinner', id];
       } else {
         query = 'UPDATE recipes SET name = ?, ingredients = ?, instructions = ? WHERE id = ?';
         params = [merged.name, merged.ingredients ?? '[]', merged.instructions ?? '[]', id];

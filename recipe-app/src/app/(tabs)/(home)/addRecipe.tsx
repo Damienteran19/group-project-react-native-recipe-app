@@ -7,7 +7,8 @@ import {
 	TouchableOpacity,
 	FlatList,
 	Alert,
-    Keyboard
+    Keyboard,
+    ScrollView
 } from 'react-native'
 import { useRouter, Stack } from 'expo-router'
 import { useRecipeContext } from '../../../contexts/recipeContext'
@@ -24,6 +25,7 @@ export default function AddRecipe() {
     const styles = getStyles(theme);
 
     const [recipeName, setRecipeName] = useState<string>('')
+    const [selectedCategory, setSelectedCategory] = useState<string>('Dinner')
 
 	const [ingredientName, setIngredientName] = useState<string>('')
 	const [ingredientQuantity, setIngredientQuantity] = useState<string>('')
@@ -33,6 +35,9 @@ export default function AddRecipe() {
 
 	const [ingredients, setIngredients] = useState<Ingredient[]>([])
 	const [instructions, setInstructions] = useState<string[]>([])
+
+    // Available categories
+    const categories = ['Breakfast', 'Lunch', 'Dinner', 'Dessert', 'Snack', 'Appetizer'];
 
 	function addIngredient() {
 		const name = ingredientName.trim()
@@ -93,6 +98,7 @@ export default function AddRecipe() {
 		try {
 			await addRecipe({
 				name: recipeName.trim(),
+				category: selectedCategory,
 				ingredients: JSON.stringify(ingredients),
 				instructions: JSON.stringify(instructions),
 				isFavorite: false,
@@ -115,6 +121,30 @@ export default function AddRecipe() {
                 placeholder="e.g., Spicy Chicken Stir-fry"
                 style={styles.input}
             />
+            
+            <Text style={styles.sectionTitle}>Category</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryScroll}>
+                {categories.map((category) => (
+                    <TouchableOpacity
+                        key={category}
+                        style={[
+                            styles.categoryButton,
+                            selectedCategory === category && styles.selectedCategoryButton
+                        ]}
+                        onPress={() => setSelectedCategory(category)}
+                    >
+                        <Text
+                            style={[
+                                styles.categoryText,
+                                selectedCategory === category && styles.selectedCategoryText
+                            ]}
+                        >
+                            {category}
+                        </Text>
+                    </TouchableOpacity>
+                ))}
+            </ScrollView>
+            
             <Text style={styles.sectionTitle}>Ingredients</Text>
             <View style={styles.divider} />
 
@@ -291,6 +321,30 @@ const getStyles = (theme) => {
             buttonText: {
                 color: '#fff',
                 fontSize: 16,
+                fontWeight: '600',
+            },
+            categoryScroll: {
+                flexGrow: 0,
+                marginBottom: 16,
+            },
+            categoryButton: {
+                paddingHorizontal: 16,
+                paddingVertical: 8,
+                marginRight: 8,
+                borderRadius: 20,
+                backgroundColor: theme.card.backgroundColor,
+                borderWidth: 1,
+                borderColor: theme.card.borderColor,
+            },
+            selectedCategoryButton: {
+                backgroundColor: theme.button.backgroundColor,
+            },
+            categoryText: {
+                fontSize: 14,
+                color: theme.text.color,
+            },
+            selectedCategoryText: {
+                color: theme.button.textColor,
                 fontWeight: '600',
             },
         })
