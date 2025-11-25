@@ -17,12 +17,21 @@ export default function HomeScreen() {
   
   const [searchText, setSearchText] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedSort, setSelectedSort] = useState('name-asc');
   const [filteredRecipes, setFilteredRecipes] = useState<Recipe[]>(recipes);
 
   // Get unique categories from recipes
   const categories = ['All', ...Array.from(new Set(recipes.map(recipe => recipe.category || 'Dinner')))];
+  
+  // Sort options
+  const sortOptions = [
+    { key: 'name-asc', label: 'Name A-Z' },
+    { key: 'name-desc', label: 'Name Z-A' },
+    { key: 'category-asc', label: 'Category A-Z' },
+    { key: 'favorites-first', label: 'Favorites First' }
+  ];
 
-  // Simple search function
+  // Simple search and sort function
   const filterRecipes = () => {
     let filtered = recipes;
 
@@ -48,12 +57,32 @@ export default function HomeScreen() {
       });
     }
 
-    setFilteredRecipes(filtered);
+    // Sort the filtered results
+    const sorted = [...filtered].sort((a, b) => {
+      switch (selectedSort) {
+        case 'name-asc':
+          return a.name.localeCompare(b.name);
+        case 'name-desc':
+          return b.name.localeCompare(a.name);
+        case 'category-asc':
+          const categoryA = a.category || 'Dinner';
+          const categoryB = b.category || 'Dinner';
+          return categoryA.localeCompare(categoryB);
+        case 'favorites-first':
+          if (a.isFavorite && !b.isFavorite) return -1;
+          if (!a.isFavorite && b.isFavorite) return 1;
+          return a.name.localeCompare(b.name);
+        default:
+          return 0;
+      }
+    });
+
+    setFilteredRecipes(sorted);
   };
 
   useEffect(() => {
     filterRecipes();
-  }, [recipes, searchText, selectedCategory]);
+  }, [recipes, searchText, selectedCategory, selectedSort]);
 
   return (
     <>
@@ -97,6 +126,34 @@ export default function HomeScreen() {
           </ScrollView>
         </View>
 
+        <View style={styles.sortContainer}>
+          <ScrollView 
+            horizontal 
+            showsHorizontalScrollIndicator={false}
+            style={styles.sortScroll}
+          >
+            {sortOptions.map((option) => (
+              <TouchableOpacity
+                key={option.key}
+                style={[
+                  styles.sortButton,
+                  selectedSort === option.key && styles.selectedSortButton
+                ]}
+                onPress={() => setSelectedSort(option.key)}
+              >
+                <Text
+                  style={[
+                    styles.sortText,
+                    selectedSort === option.key && styles.selectedSortText
+                  ]}
+                >
+                  {option.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+
         <RecipeList recipes={filteredRecipes} />
         <StatusBar style="auto" />
         <AddFab />
@@ -105,7 +162,7 @@ export default function HomeScreen() {
   );
 }
 
-const getStyles = (theme) => {
+const getStyles = (theme: any) => {
   return StyleSheet.create({
     container: {
       flex: 1,
@@ -149,6 +206,34 @@ const getStyles = (theme) => {
     },
     selectedCategoryText: {
       color: theme.button.textColor,
+      fontWeight: '600',
+    },
+    sortContainer: {
+      paddingHorizontal: 16,
+      paddingBottom: 8,
+    },
+    sortScroll: {
+      flexGrow: 0,
+    },
+    sortButton: {
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      marginRight: 8,
+      borderRadius: 16,
+      backgroundColor: theme.card.backgroundColor,
+      borderWidth: 1,
+      borderColor: theme.card.borderColor,
+    },
+    selectedSortButton: {
+      backgroundColor: '#e8f4f8',
+      borderColor: '#007AFF',
+    },
+    sortText: {
+      fontSize: 12,
+      color: theme.text.color,
+    },
+    selectedSortText: {
+      color: '#007AFF',
       fontWeight: '600',
     },
   });
