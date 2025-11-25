@@ -48,11 +48,6 @@ export default function AddRecipe() {
 			Alert.alert('','Please fill in ingredient name and quantity')
 			return
 		}   
-        
-		const parsed = Number(qty)
-		if (Number.isNaN(parsed)) {
-			Alert.alert('','Please enter a valid number for quantity')
-		}        
 
 		setIngredients(prev => [...prev, { name, quantity: qty, uom }])
 		setIngredientName('')
@@ -256,7 +251,7 @@ export default function AddRecipe() {
 }
 
 
-const getStyles = (theme) => {
+const getStyles = (theme: any) => {
     return(
         StyleSheet.create({
             container: {

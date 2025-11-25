@@ -114,7 +114,7 @@ export default function DetailsPage() {
         );
 }
 
-const getStyles = (theme) => {
+const getStyles = (theme: any) => {
   
   return (
   StyleSheet.create({

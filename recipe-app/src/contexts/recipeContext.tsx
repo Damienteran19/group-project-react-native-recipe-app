@@ -58,6 +58,8 @@ export const RecipeProvider = ({ children }: Props): React.ReactElement => {
   const addRecipe = async (recipe: Omit<Recipe, 'id'>) => {
     if (!db) return;
     try {
+      console.log('Adding recipe:', recipe.name);
+      
       // Check if isFavorite column exists
       const cols: { name: string }[] = await db.getAllAsync("PRAGMA table_info('recipes')");
       const hasIsFavorite = cols.some(c => c.name === 'isFavorite');
@@ -80,8 +82,15 @@ export const RecipeProvider = ({ children }: Props): React.ReactElement => {
         params = [recipe.name, recipe.ingredients ?? '[]', recipe.instructions ?? '[]'];
       }
       
+      console.log('Query:', query);
+      console.log('Params:', params);
+      
       const result: any = await db.runAsync(query, ...params);
-      const newRecipe: Recipe = { id: result?.insertId ?? undefined, ...recipe };
+      console.log('Insert result:', result);
+      
+      const newRecipe: Recipe = { id: result?.lastInsertRowId ?? undefined, ...recipe };
+      console.log('New recipe with ID:', newRecipe);
+      
       setRecipes(prev => [...prev, newRecipe]);
       return newRecipe;
     } catch (err) {
@@ -97,7 +106,6 @@ export const RecipeProvider = ({ children }: Props): React.ReactElement => {
       const existing = recipes.find(x => x.id === id);
       if (!existing) return;
       const merged: Recipe = { ...existing, ...recipeUpdate };
-      console.log(`merged:${merged.isFavorite}`);
       
       // Check if isFavorite column exists
       const cols: { name: string }[] = await db.getAllAsync("PRAGMA table_info('recipes')");
