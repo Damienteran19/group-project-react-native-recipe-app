@@ -29,6 +29,16 @@ export const GroceryProvider = ({ children }: Props): React.ReactElement => {
         return;
       }
       try {
+        // Check if grocery_items table exists
+        const tables = await db.getAllAsync<{ name: string }>(
+          "SELECT name FROM sqlite_master WHERE type='table' AND name='grocery_items'"
+        );
+        
+        if (tables.length === 0) {
+          console.log('grocery_items table does not exist yet');
+          return;
+        }
+
         const records: GroceryItem[] = await db.getAllAsync<GroceryItem>(
           'SELECT id, recipeId, recipeName, ingredientName, quantity, uom, isChecked FROM grocery_items'
         );
@@ -46,6 +56,16 @@ export const GroceryProvider = ({ children }: Props): React.ReactElement => {
   const addRecipeToGroceryList = async (recipe: Recipe) => {
     if (!db || !recipe.id) return;
     try {
+      // Check if grocery_items table exists
+      const tables = await db.getAllAsync<{ name: string }>(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='grocery_items'"
+      );
+      
+      if (tables.length === 0) {
+        console.log('grocery_items table does not exist yet');
+        return;
+      }
+
       // Parse ingredients from recipe
       const ingredients: Ingredient[] = JSON.parse(recipe.ingredients ?? '[]');
       
@@ -75,6 +95,15 @@ export const GroceryProvider = ({ children }: Props): React.ReactElement => {
   const removeRecipeFromGroceryList = async (recipeId: number) => {
     if (!db) return;
     try {
+      // Check if grocery_items table exists
+      const tables = await db.getAllAsync<{ name: string }>(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='grocery_items'"
+      );
+      
+      if (tables.length === 0) {
+        console.log('grocery_items table does not exist yet');
+        return;
+      }
       await db.runAsync('DELETE FROM grocery_items WHERE recipeId = ?', recipeId);
       setGroceryItems(prev => prev.filter(item => item.recipeId !== recipeId));
     } catch (err) {
@@ -86,6 +115,15 @@ export const GroceryProvider = ({ children }: Props): React.ReactElement => {
   const toggleGroceryItemChecked = async (itemId: number) => {
     if (!db) return;
     try {
+      // Check if grocery_items table exists
+      const tables = await db.getAllAsync<{ name: string }>(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='grocery_items'"
+      );
+      
+      if (tables.length === 0) {
+        console.log('grocery_items table does not exist yet');
+        return;
+      }
       const item = groceryItems.find(x => x.id === itemId);
       if (!item) return;
       

@@ -169,6 +169,23 @@ export default async function updateSchema({currentDbVersion, db}: DbMigrationPr
     }
 
     if (currentDbVersion === 7) {
+        // Ensure grocery_items table exists
+        await db.execAsync(`
+          CREATE TABLE IF NOT EXISTS grocery_items (
+            id INTEGER PRIMARY KEY NOT NULL,
+            recipeId INTEGER NOT NULL,
+            recipeName TEXT NOT NULL,
+            ingredientName TEXT NOT NULL,
+            quantity TEXT,
+            uom TEXT,
+            isChecked INTEGER NOT NULL DEFAULT 0,
+            FOREIGN KEY (recipeId) REFERENCES recipes (id)
+          );
+        `);
+        currentDbVersion = 8;
+    }
+
+    if (currentDbVersion === 8) {
         // future migration steps here
 
     }   
